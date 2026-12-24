@@ -2,34 +2,36 @@
 
 # charflow
 
-**A trading terminal that opens instantly on a web page. Open it and trade for profit.**
+**See what you keep after fees.**
 
-Live Binance prices · Market, limit and stop orders · Basket ranked by strength vs BTC · 27 indicators
+Watch live crypto liquidity, rewind the market and review what your spot trades actually returned. charflow puts the order book and your trade journal in one Windows app.
 
-**7 days free, then 49 $ once** · no subscription · no account
+Live Coinbase depth · Order book replay · Fees and realized P&L
 
-**[Website with live demo](https://charflow.neocities.org/)** · [Pricing](https://charflow.neocities.org/#price) · [Download](https://charflow.neocities.org/#start)
+**7 days free, then 49 $ once** · no subscription · no exchange account or API keys
+
+**[Website](https://charflow-term.github.io/charflow-term/)** · [Download](https://github.com/charflow-term/charflow-term/releases/latest) · [Pricing](https://charflow-term.github.io/charflow-term/#price)
 
 </div>
 
-![charflow terminal](https://charflow.neocities.org/img/screen-dark.jpg)
+![charflow order book heatmap](img/cf-market.jpg)
 
 ## Why
 
-Between tickers, order books and ten browser tabs, the actual decision gets lost. charflow puts the chart, the ticket, the book and your exposure in one window, and starts in a second — 280 KB, one file, no install.
-
-## Quick start
-
-1. Download from the site — no admin rights, no sign-up.
-2. Open it and press **Test data**, then again for **Live data**.
-3. For real orders, connect a Binance key with Spot Trading rights. Testnet is built in.
+A trade can look profitable until costs eat into the result. Import your spot fills to see the fees and realized P&L, then jump to the matching candle to review your timing. Use the review to spot costly habits, compare entries and decide what you want to practice before your next trade.
 
 ## What it does
 
-- **Basket vs BTC** — every coin ranked by 60-candle strength; tick a few, set a budget, buy the whole basket in one press.
-- **Orders** — market, limit, stop-loss, stop-limit; open orders listed and cancelled in a click.
-- **27 indicators**, **16 drawing tools**, dark and light themes, English / Russian / Chinese.
-- **Data** — Binance first, Kraken if Binance is blocked, practice data if both fail.
+- **See the order book** — live Coinbase Exchange depth for BTC-USD, ETH-USD and SOL-USD. The heatmap shows where visible bid and ask size is concentrated, with the spread and nearest levels alongside.
+- **Replay the market** — record the live order book and review the session offline. Pause on a change in depth, step through frames, or replay at up to 10× speed.
+- **Measure what you keep** — import spot trades and candles from CSV. Quote-currency fees and FIFO realized P&L, and a click on any fill jumps to its candle. Files stay on your PC.
+
+## Quick start
+
+1. Download the installer and run it — Windows 10/11 x64, no admin rights.
+2. The built-in demo works immediately, offline.
+3. Market tab: pick a pair, Connect, then Record to save a session.
+4. Journal tab: Sample CSVs gives two example files — import trades first, then candles.
 
 ## Licence and price
 
@@ -39,8 +41,8 @@ Between tickers, order books and ten browser tabs, the actual decision gets lost
 | Then | 49 $ once, lifetime |
 | Refund | 14 days |
 
-Source is Apache-2.0. Builds are published on the website, not here — that keeps the repository light.
-
 ## Honest limits
 
-Trading is virtual until you add your own keys. No order history is stored. The build is not signed by a certificate authority, so SmartScreen may warn.
+Only public market data uses the network; trades and recordings stay local and no orders are placed. Futures, funding, deposits and withdrawals are outside the P&L calculation. Order book recordings hold up to 40 levels per side at two snapshots a second. The build is unsigned, so SmartScreen may warn.
+
+Crypto trading can result in losses. charflow provides market data, replay and historical review. It does not place trades or guarantee results.
