@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>charflow — order book replay and trade journal for Windows</title>
+<meta name="description" content="Watch live Coinbase depth, rewind recorded order books and see what your spot trades actually returned after fees. Windows app, no exchange account needed.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="charflow — order book replay and trade journal for Windows">
+<meta property="og:description" content="Live depth, recorded replays, fees and realized P&L in one Windows app. 7 days free, then 49 $ once.">
+<meta property="og:image" content="https://charflow-term.github.io/charflow-term/img/cf-heatmap.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232f7cf6'/><path d='M9 21l4-6 4 3 6-8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/></svg>">
+<style>
+  :root{--bg:#090c11;--panel:#11161e;--line:#202935;--text:#e6ebf2;--muted:#8694a6;--accent:#2f7cf6;--up:#22b573;--down:#ef4b64}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--accent);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+  .bg{position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(700px 380px at 70% -8%,rgba(47,124,246,.22),transparent 70%),
+               radial-gradient(520px 300px at 12% 105%,rgba(34,181,115,.12),transparent 70%);}
+  .bg::before{content:"";position:absolute;inset:0;opacity:.28;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:56px 56px;mask-image:radial-gradient(circle at 50% 20%,#000 25%,transparent 78%)}
+
+  .fx{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.3,1),transform .7s cubic-bezier(.2,.7,.3,1)}
+  .fx.in{opacity:1;transform:none}
+
+  header{position:relative;padding:24px 0 10px;display:flex;align-items:center;gap:12px}
+  .brand{font-weight:800;font-size:19px;letter-spacing:.4px}
+  .brand span{color:var(--accent)}
+  .pill{font-size:11.5px;padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
+  header nav{margin-left:auto;display:flex;gap:18px;font-size:14px}
+  header nav a{color:var(--muted);transition:color .2s}
+  header nav a:hover{color:var(--text)}
+
+  h1{font-size:clamp(32px,5.4vw,56px);line-height:1.06;margin:40px 0 16px;letter-spacing:-.028em;font-weight:800}
+  h1 em{font-style:normal;background:linear-gradient(92deg,#2f7cf6,#7fb0ff 60%,#a8c9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:19.5px;color:var(--muted);max-width:700px;margin:0 0 26px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border-radius:10px;font-weight:650;font-size:15.5px;
+    transition:transform .15s,box-shadow .25s,background .2s;border:0;cursor:pointer}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-main{background:var(--accent);color:#fff;box-shadow:0 12px 32px rgba(47,124,246,.32)}
+  .btn-alt{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+  .sub{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:13.5px}
+  .sub span::before{content:"✓";color:var(--up);margin-right:6px}
+
+  .frame{margin:34px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);
+    box-shadow:0 40px 90px rgba(0,0,0,.55);transform:perspective(1400px) rotateX(3deg);transform-origin:top center;
+    transition:transform .8s cubic-bezier(.2,.7,.3,1)}
+  .frame:hover{transform:perspective(1400px) rotateX(0)}
+  .tabs{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line)}
+  .dot{width:10px;height:10px;border-radius:50%;background:#2c3644}
+  .tabs span{font-size:12.5px;color:var(--muted);margin-left:6px}
+  .shot{display:block;width:100%;border:0}
+
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(24px,3.3vw,32px);margin:0 0 10px;letter-spacing:-.015em}
+  .sec-lead{color:var(--muted);margin:0 0 26px;max-width:660px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;transition:border-color .25s,transform .25s}
+  .card:hover{border-color:rgba(47,124,246,.55);transform:translateY(-3px)}
+  .card b{display:block;margin-bottom:6px;font-size:15.5px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .star{border-color:rgba(34,181,115,.5);background:linear-gradient(180deg,rgba(34,181,115,.11),var(--panel) 60%)}
+  .star b{color:var(--up)}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--up);margin-bottom:8px}
+
+  .price-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+  .price-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+  .price-card.best{border-color:rgba(47,124,246,.6);background:linear-gradient(180deg,rgba(47,124,246,.13),var(--panel) 55%)}
+  .price{font-size:35px;font-weight:800;letter-spacing:-.02em}
+  .price-note{margin:-6px 0 4px;color:var(--muted);font-size:13px}
+  .price-card ul{margin:0 0 14px;padding-left:18px;font-size:14px}
+  .price-card li{margin:6px 0;color:var(--muted)}
+  .wide{justify-content:center;margin-top:auto}
+  .price-foot{color:var(--muted);font-size:13.5px;margin:16px 0 0}
+
+  .warn{background:rgba(234,179,8,.09);border:1px solid rgba(234,179,8,.32);border-radius:10px;padding:14px 16px;font-size:14.5px}
+  ol{padding-left:20px} ol li{margin:12px 0}
+  ul{padding-left:20px} li{margin:7px 0;color:var(--muted)}
+  footer{padding:38px 0 54px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;gap:14px}
+  footer a{color:var(--muted)} footer a:hover{color:var(--text)}
+
+  .shot-row{margin:38px 0 0}
+  .shot-row figure{margin:0}
+  .shot-row img{display:block;width:100%;border:1px solid var(--line);border-radius:12px;box-shadow:0 26px 60px rgba(0,0,0,.45)}
+  .shot-row figcaption{margin:12px 2px 0;color:var(--muted);font-size:14px;line-height:1.55}
+  .shot-row figcaption b{color:var(--text);display:block;margin-bottom:3px;font-size:15px}
+  .shot-live{margin-top:18px}
+
+  .fine{color:var(--muted);font-size:13px;margin-top:16px}
+  .risk{border-left:3px solid var(--line);padding-left:14px;color:var(--muted);font-size:14px;margin-top:20px}
+  @media(max-width:640px){header nav{display:none}.frame{transform:none}}
+  @media(prefers-reduced-motion:reduce){.fx{opacity:1;transform:none}.frame{transform:none}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">char<span>flow</span></div>
+    <span class="pill">7 days free</span>
+    <nav><a href="#features">Features</a><a href="#price">Price</a><a href="#compare">Compare</a><a href="#start">How to start</a></nav>
+  </header>
+
+  <h1 class="fx">See what you keep <em>after fees</em>.</h1>
+  <p class="lead fx">Watch live crypto liquidity, rewind the market and review what your spot trades actually returned. charflow puts the order book and your trade journal in one Windows app.</p>
+
+  <div class="cta fx">
+    <a class="btn btn-main" href="https://github.com/charflow-term/charflow-term/releases/download/v1.1.0/charflow-setup.exe">Download for Windows</a>
+    <a class="btn btn-alt" href="#preview">See it</a>
+  </div>
+  <p class="sub fx"><span>Windows 10/11 x64</span><span>No exchange account needed</span><span>7 days free, then 49 $ once</span></p>
+
+  <div class="shot-row shot-live fx">
+    <figure>
+      <img src="img/cf-profit.webp" alt="Animation: gross profit, fees and net result changing side by side" width="1100" height="620">
+      <figcaption><b>Fees turn profit into a smaller profit — this is the demo showing it</b>Gross P&amp;L of +15.74 USDT becomes +8.24 USDT after 7.50 USDT in trading fees. The example illustrates a calculation, not a future return.</figcaption>
+    </figure>
+  </div>
+
+  <div class="frame fx" id="preview">
+    <div class="tabs"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>charflow · BTC-USD</span></div>
+    <img class="shot" src="img/cf-heatmap.jpg" alt="Order book heatmap with bids and asks around the midpoint" width="1400" height="860">
+  </div>
+
+</div>
+
+<div class="wrap">
+  <section>
+    <h2 class="fx">Protect more of your trading edge</h2>
+    <p class="sec-lead fx">A trade can look profitable until costs eat into the result. Import your spot fills to see the fees and realized P&amp;L, then jump to the matching candle to review your timing. Use the review to spot costly habits, compare entries and decide what you want to practice before your next trade.</p>
+  </section>
+
+  <section id="features">
+    <h2 class="fx">What it does</h2>
+    <p class="sec-lead fx">Three views of the same market: what is resting in the book, what happened before, and what your own trades returned.</p>
+    <div class="grid">
+      <div class="card star fx"><span class="tag">Live</span><b>See the order book</b><p>Watch Coinbase Exchange depth for BTC-USD, ETH-USD and SOL-USD. The heatmap shows where visible bid and ask size is concentrated, with the spread and nearest levels alongside.</p></div>
+      <div class="card fx"><b>Replay the market</b><p>Record the live order book and review the session offline. Pause on a change in depth, step through frames, or replay at up to 10× speed.</p></div>
+      <div class="card fx"><b>Measure what you keep</b><p>Import spot trades and candles from CSV. Review quote-currency fees and FIFO realized P&amp;L, then select an entry or exit to jump to its time. Your files stay on your PC.</p></div>
+    </div>
+
+    <div class="shot-row fx">
+      <figure>
+        <img src="img/cf-journal.jpg" alt="Trade journal with fee breakdown and realized profit and loss" loading="lazy" width="1400" height="860">
+        <figcaption><b>Every fill with its fee, and what the pair actually returned</b>Realized P&amp;L on matched lots, fees in the quote currency counted against you. Fees in another asset and sales with incomplete cost basis are flagged instead of quietly averaged in.</figcaption>
+      </figure>
+    </div>
+
+    <div class="shot-row fx">
+      <figure>
+        <img src="img/cf-replay.jpg" alt="Recorded order book replay with a timeline and playback controls" loading="lazy" width="1400" height="860">
+        <figcaption><b>Rewind the session and step through it frame by frame</b>Recordings hold up to 40 levels per side, sampled twice a second. Pause where the depth changes, step forward or back, or run at 10× — all offline, from a local file.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="price">
+    <h2 class="fx">Price</h2>
+    <p class="sec-lead fx">Try everything for a week. Pay once if it stays in your workflow — no subscription.</p>
+    <div class="price-row">
+      <div class="price-card fx">
+        <span class="tag">Trial</span>
+        <div class="price">7 days</div>
+        <p class="price-note">free · no card · no account</p>
+        <ul><li>Every feature unlocked</li><li>Live depth and recording</li><li>Nothing limited, nothing watermarked</li></ul>
+        <a class="btn btn-alt wide" href="https://github.com/charflow-term/charflow-term/releases/download/v1.1.0/charflow-setup.exe" target="_blank" rel="noopener">Download and start</a>
+      </div>
+      <div class="price-card best fx">
+        <span class="tag">Full version</span>
+        <div class="price">49 $</div>
+        <p class="price-note">once · lifetime · your machine</p>
+        <ul><li>Key by return, same day</li><li>All future 1.x updates</li><li>14-day refund, no questions</li><li>Runs offline, no account, no telemetry</li></ul>
+        <a class="btn btn-main wide" href="https://github.com/charflow-term/charflow-term/releases/download/v1.1.0/charflow-setup.exe" target="_blank" rel="noopener">Download and start</a>
+      </div>
+    </div>
+    <p class="price-foot fx">Payment by card or crypto. Keys are issued manually — you get a payment link and a key back the same day.</p>
+  </section>
+
+  <section id="compare">
+    <h2 class="fx">How it sits next to the others</h2>
+    <p class="sec-lead fx">Charting apps show price. None of them show who waited where, or what your own fills cost you.</p>
+    <div class="grid">
+      <div class="card fx"><b>Depth, not just candles</b><p>Resting size is the thing that actually moves price. The heatmap makes it visible; a price chart cannot.</p></div>
+      <div class="card fx"><b>The past, replayable</b><p>Record a session and study it again offline — no live market, no ticking clock, at your own speed.</p></div>
+      <div class="card fx"><b>Fees in the number</b><p>Realized P&amp;L is FIFO with fees applied, not gross prices. The figure matches what actually leaves your balance.</p></div>
+      <div class="card fx"><b>No account, no keys</b><p>Public Coinbase data only. No API key, no exchange login, no orders placed.</p></div>
+    </div>
+  </section>
+
+  <section id="start">
+    <h2 class="fx">Start in a minute</h2>
+    <ol class="fx">
+      <li><b><a href="https://github.com/charflow-term/charflow-term/releases/download/v1.1.0/charflow-setup.exe">Download the installer</a></b> and run it — no admin rights needed.</li>
+      <li><b>Open the app</b>. The built-in demo works immediately, offline.</li>
+      <li><b>Market tab:</b> pick a pair, press Connect, then Record to save a session.</li>
+      <li><b>Journal tab:</b> press Sample CSVs to get two example files, import trades, then candles.</li>
+    </ol>
+    <p class="warn fx"><b>Windows note.</b> The build is not code-signed by a certificate authority, so SmartScreen may warn: <i>More info → Run anyway</i>.</p>
+    <p class="fine fx">Order book recordings contain up to 40 levels per side and up to two snapshots per second. The journal and the recorded order book are separate views.</p>
+  </section>
+
+  <section>
+    <h2 class="fx">What you should know</h2>
+    <ul class="fx">
+      <li>Only public market data uses the network. Trades and recordings stay on your PC.</li>
+      <li>The app does not place orders and needs no exchange keys.</li>
+      <li>Futures, funding, deposits and withdrawals are outside the calculation.</li>
+      <li>Uninstall through Windows Settings; journal files are kept for a future installation.</li>
+    </ul>
+    <p class="risk fx">Crypto trading can result in losses. charflow provides market data, replay and historical review. It does not place trades or guarantee results.</p>
+  </section>
+
+  <footer>
+    <span>charflow</span>
+    <a href="#price">Price</a>
+    <a href="#start">Download</a>
+    <span style="margin-left:auto">Windows 10/11 x64</span>
+  </footer>
+</div>
+
+<script>
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+  document.querySelectorAll('.fx').forEach(function (el, i) {
+    el.style.transitionDelay = Math.min(i % 6, 5) * 60 + 'ms';
+    io.observe(el);
+  });
+</script>
+</body>
+</html>
